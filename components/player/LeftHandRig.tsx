@@ -1,6 +1,6 @@
 // ============================================================================
 // components/player/LeftHandRig.tsx
-// Tay trái: để trần da, lòng bàn tay mở xòe 5 ngón như ảnh mẫu.
+// Tay trái giải phẫu: để trần da, cẳng tay thuôn + bàn tay bo tròn + 5 ngón xòe.
 // ============================================================================
 
 'use client';
@@ -15,14 +15,18 @@ interface LeftHandRigProps {
 export default function LeftHandRig({ skinMat }: LeftHandRigProps) {
   return (
     <group>
-      {/* Cẳng tay */}
-      <mesh position={[-0.04, -0.09, 0.16]} rotation={[0.45, 0, 0.18]} material={skinMat}>
-        <capsuleGeometry args={[0.036, 0.28, 6, 12]} />
+      {/* Cẳng tay thuôn */}
+      <mesh position={[0, 0, 0.21]} rotation={[Math.PI / 2, 0, 0]} material={skinMat}>
+        <cylinderGeometry args={[0.03, 0.044, 0.36, 16]} />
+      </mesh>
+      {/* Khuỷu tay bo tròn */}
+      <mesh position={[0, 0, 0.39]} material={skinMat}>
+        <sphereGeometry args={[0.044, 14, 14]} />
       </mesh>
 
-      {/* Lòng bàn tay */}
-      <mesh position={[0, 0, -0.005]} material={skinMat}>
-        <boxGeometry args={[0.068, 0.024, 0.082]} />
+      {/* Lòng bàn tay giải phẫu bo tròn */}
+      <mesh position={[0, 0, -0.01]} scale={[1, 0.38, 1.2]} material={skinMat}>
+        <sphereGeometry args={[0.036, 16, 14]} />
       </mesh>
 
       {/* 5 ngón tay xòe tự nhiên */}
