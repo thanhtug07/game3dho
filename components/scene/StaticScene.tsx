@@ -29,6 +29,7 @@ import Pond from './Pond';
 import NeighborHouses from './NeighborHouses';
 import BananaBushes from './BananaBushes';
 import PowerPoles from './PowerPoles';
+import Trees from './Trees';
 import Atmosphere from './Atmosphere';
 import Lighting from './Lighting';
 import PlayerController from '@/components/player/PlayerController';
@@ -102,6 +103,7 @@ export default function StaticScene() {
       <NeighborHouses />
       <BananaBushes />
       <PowerPoles />
+      <Trees />
 
       {/* Người chơi & Đèn pin */}
       <PlayerController />
