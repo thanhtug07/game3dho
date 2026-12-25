@@ -4,16 +4,22 @@
 // PauseMenu, EndingScreen, crosshair, và overlay entity/jumpscare.
 // ============================================================================
 
+// SỬA Ở GĐ 3: Gắn PostFX, AudioProvider, Mobile fallback (VirtualJoystick, MobileInteractButton, MobileFlashlightButton)
 'use client';
 
 import { Canvas } from '@react-three/fiber';
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Hud } from '@/components/hud/Hud';
 import InteractPrompt from '@/components/interaction/InteractPrompt';
 import ClueToast from '@/components/clues/ClueToast';
 import PauseMenu from '@/components/ui/PauseMenu';
 import EndingScreen from '@/components/ending/EndingScreen';
+import AudioProvider from '@/components/audio/AudioProvider';
+import PostFX from '@/components/scene/PostFX';
+import VirtualJoystick from '@/components/mobile/VirtualJoystick';
+import MobileInteractButton from '@/components/mobile/MobileInteractButton';
+import MobileFlashlightButton from '@/components/mobile/MobileFlashlightButton';
 import { useGameStore } from '@/lib/store/useGameStore';
 
 // Chỉ load ở client
@@ -23,6 +29,7 @@ export default function GameCanvas() {
   const phase = useGameStore((s) => s.phase);
   const entityNearOverlay = useGameStore((s) => s.entityNearOverlay);
   const jumpscareFlicker = useGameStore((s) => s.jumpscareFlicker);
+  const [postFXDisabled, setPostFXDisabled] = useState(false);
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-night">
@@ -34,6 +41,7 @@ export default function GameCanvas() {
       >
         <Suspense fallback={null}>
           <StaticScene />
+          <PostFX disabled={postFXDisabled} />
         </Suspense>
       </Canvas>
 
@@ -53,10 +61,17 @@ export default function GameCanvas() {
       )}
 
       {/* HUD & UI */}
+      <AudioProvider />
       <Hud />
       <InteractPrompt />
       <ClueToast />
-      <PauseMenu />
+      <VirtualJoystick />
+      <MobileInteractButton />
+      <MobileFlashlightButton />
+      <PauseMenu
+        postFXDisabled={postFXDisabled}
+        onTogglePostFX={() => setPostFXDisabled((v) => !v)}
+      />
       <EndingScreen />
     </div>
   );

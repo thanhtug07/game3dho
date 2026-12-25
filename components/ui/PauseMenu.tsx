@@ -5,11 +5,19 @@
 
 'use client';
 
+// SỬA Ở GĐ 3: Thêm AudioSettings (3 slider) và nút Tắt hiệu ứng PostFX
 import { useRouter } from 'next/navigation';
 import { useGameStore } from '@/lib/store/useGameStore';
 import { audioManager } from '@/lib/audio/audioManager';
+import AudioSettings from '@/components/audio/AudioSettings';
 
-export default function PauseMenu() {
+export default function PauseMenu({
+  postFXDisabled = false,
+  onTogglePostFX,
+}: {
+  postFXDisabled?: boolean;
+  onTogglePostFX?: () => void;
+}) {
   const router = useRouter();
   const phase = useGameStore((s) => s.phase);
   const setPhase = useGameStore((s) => s.setPhase);
@@ -66,9 +74,16 @@ export default function PauseMenu() {
             Về trang chủ
           </button>
         </div>
-        <p className="mt-5 text-[11px] text-bone/45">
-          Thanh điều chỉnh âm lượng sẽ được bổ sung ở Giai đoạn 3.
-        </p>
+        <AudioSettings />
+        {onTogglePostFX && (
+          <button
+            type="button"
+            onClick={onTogglePostFX}
+            className="mt-4 w-full rounded border border-bone/20 bg-transparent px-4 py-2 text-xs text-bone/70 transition hover:border-bone/40 hover:text-bone"
+          >
+            {postFXDisabled ? 'Bật hiệu ứng hình ảnh' : 'Tắt hiệu ứng hình ảnh (máy yếu)'}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { useGameStore } from '@/lib/store/useGameStore';
 import { resolveCollision } from '@/lib/collision/collisionBoxes';
 import { audioManager, FootstepSurface } from '@/lib/audio/audioManager';
+import { mobileJoystickInput } from '@/components/mobile/VirtualJoystick';
 
 const WALK_SPEED = 3.0;
 const RUN_SPEED = 5.0;
@@ -64,8 +65,14 @@ export default function PlayerController() {
     const dt = Math.min(delta, 0.1);
     const k = keys.current;
 
-    const moveForward = (k['KeyW'] || k['ArrowUp'] ? 1 : 0) - (k['KeyS'] || k['ArrowDown'] ? 1 : 0);
-    const moveRight = (k['KeyD'] || k['ArrowRight'] ? 1 : 0) - (k['KeyA'] || k['ArrowLeft'] ? 1 : 0);
+    const moveForward =
+      (k['KeyW'] || k['ArrowUp'] ? 1 : 0) -
+      (k['KeyS'] || k['ArrowDown'] ? 1 : 0) +
+      mobileJoystickInput.y;
+    const moveRight =
+      (k['KeyD'] || k['ArrowRight'] ? 1 : 0) -
+      (k['KeyA'] || k['ArrowLeft'] ? 1 : 0) +
+      mobileJoystickInput.x;
     const running = Boolean(k['ShiftLeft'] || k['ShiftRight']) && (moveForward !== 0 || moveRight !== 0);
 
     setIsRunning(running);
@@ -103,6 +110,9 @@ export default function PlayerController() {
     const resolved = resolveCollision(oldX, oldZ, newX, newZ, doorFrontOpen, doorBackOpen);
     camera.position.x = resolved.x;
     camera.position.z = resolved.z;
+
+    // Cập nhật vị trí listener cho spatial audio
+    audioManager.updateListener(camera.position.x, camera.position.y, camera.position.z);
 
     // Head bob & bước chân
     const speedSq = velocity.current.x * velocity.current.x + velocity.current.z * velocity.current.z;
