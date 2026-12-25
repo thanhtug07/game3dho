@@ -32,6 +32,7 @@ import GameOverScreen from '@/components/ending/GameOverScreen';
 import { useGameStore } from '@/lib/store/useGameStore';
 import { useDeviceTier } from '@/components/performance/useDeviceTier';
 import AdaptiveQuality from '@/components/performance/AdaptiveQuality';
+import { QualityPresetProvider } from '@/components/performance/QualityPreset';
 
 // Chỉ load ở client
 const StaticScene = dynamic(() => import('./StaticScene'), { ssr: false });
@@ -52,19 +53,20 @@ export default function GameCanvas() {
     phase !== 'playing' || notebookOpen || deductionOpen || suspectGuessOpen || examiningId !== null;
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-night">
-      <Canvas
-        shadows="soft"
-        dpr={dpr}
-        frameloop={isStaticOverlay ? 'demand' : 'always'}
-        camera={{ fov: 75, near: 0.1, far: 200 }}
-        gl={{
-          antialias: true,
-          powerPreference: 'high-performance',
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 0.8,
-        }}
-      >
+    <QualityPresetProvider>
+      <div className="relative h-screen w-screen overflow-hidden bg-night">
+        <Canvas
+          shadows="variance"
+          dpr={dpr}
+          frameloop={isStaticOverlay ? 'demand' : 'always'}
+          camera={{ fov: 50, near: 0.1, far: 200 }}
+          gl={{
+            antialias: false,
+            powerPreference: 'high-performance',
+            toneMapping: THREE.NoToneMapping,
+            outputColorSpace: THREE.SRGBColorSpace,
+          }}
+        >
         <Suspense fallback={null}>
           <AdaptiveQuality />
           <StaticScene />
@@ -115,6 +117,7 @@ export default function GameCanvas() {
         onTogglePostFX={() => setPostFXDisabled((v) => !v)}
       />
       <EndingScreen />
-    </div>
+      </div>
+    </QualityPresetProvider>
   );
 }

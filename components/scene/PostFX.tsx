@@ -1,38 +1,39 @@
 // ============================================================================
 // components/scene/PostFX.tsx
-// Postprocessing cho desktop: Bloom, Vignette, Noise (FilmGrain), ChromaticAberration.
-// Tự động tắt trên mobile hoặc khi người chơi chọn "Tắt hiệu ứng" trong PauseMenu.
+// SỬA Ở PROMPT 9: Full Blender-style postprocess stack theo QualityPreset.
 // ============================================================================
 
 'use client';
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-// SỬA Ở PROMPT 5: Thêm SMAA và ToneMapping ACES_FILMIC
 import {
   Bloom,
+  BrightnessContrast,
   ChromaticAberration,
   EffectComposer,
+  HueSaturation,
   Noise,
-  SMAA,
   ToneMapping,
   Vignette,
 } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { useGameStore } from '@/lib/store/useGameStore';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
+import { useQualityPreset } from '@/components/performance/QualityPreset';
 
 export default function PostFX({ disabled = false }: { disabled?: boolean }) {
   const isMobile = useIsMobile();
+  const { quality } = useQualityPreset();
   const battery = useGameStore((s) => s.battery);
   const entityNearOverlay = useGameStore((s) => s.entityNearOverlay);
   const jumpscareFlicker = useGameStore((s) => s.jumpscareFlicker);
 
-  const vignetteDarkness = useRef(0.5);
+  const vignetteDarkness = useRef(0.55);
   const chromaOffset = useRef(new THREE.Vector2(0.0005, 0.0005));
 
   useFrame(() => {
-    const targetDarkness = battery <= 20 ? 0.75 : 0.5;
+    const targetDarkness = battery <= 20 ? 0.78 : 0.55;
     vignetteDarkness.current = THREE.MathUtils.lerp(
       vignetteDarkness.current,
       targetDarkness,
@@ -44,12 +45,18 @@ export default function PostFX({ disabled = false }: { disabled?: boolean }) {
     chromaOffset.current.y = THREE.MathUtils.lerp(chromaOffset.current.y, targetChroma, 0.08);
   });
 
-  // Tắt hoàn toàn trên mobile để giữ FPS >= 30
-  if (isMobile || disabled) return null;
+  if (isMobile || disabled || quality === 'low') return null;
 
   return (
     <EffectComposer multisampling={0}>
-      <Bloom intensity={0.3} luminanceThreshold={0.6} luminanceSmoothing={0.9} mipmapBlur />
+      <Bloom
+        intensity={quality === 'ultra' ? 0.55 : 0.4}
+        luminanceThreshold={0.75}
+        luminanceSmoothing={0.35}
+        mipmapBlur
+      />
+      <HueSaturation saturation={-0.08} />
+      <BrightnessContrast brightness={-0.04} contrast={0.08} />
       <Vignette eskil={false} offset={0.3} darkness={vignetteDarkness.current} />
       <Noise opacity={jumpscareFlicker ? 0.5 : 0.12} />
       <ChromaticAberration

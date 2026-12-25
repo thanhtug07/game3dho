@@ -1,9 +1,8 @@
 // ============================================================================
 // components/scene/Lighting.tsx
-// Ánh sáng đêm Bắc Bộ thực tế: ambient rất tối, hemisphere, moonlight 2048x2048.
+// SỬA Ở PROMPT 9: VSM soft shadows (radius 4, blurSamples 16), hemisphere 0.4, ambient 0.05.
 // ============================================================================
 
-// SỬA Ở PROMPT 8: Tắt castShadow cho moonlight trên mobile để giữ FPS >= 30.
 'use client';
 
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
@@ -13,11 +12,11 @@ export default function Lighting() {
 
   return (
     <group>
-      <ambientLight intensity={0.08} color="#1a2430" />
-      <hemisphereLight args={['#2a3a4a', '#0a0805', 0.15]} />
+      <ambientLight intensity={0.05} color="#1a2430" />
+      <hemisphereLight args={['#2a3a4a', '#0a0805', 0.4]} />
       <directionalLight
         position={[30, 50, 20]}
-        intensity={0.6}
+        intensity={1.1}
         color="#8aa0c0"
         castShadow={!isMobile}
         shadow-mapSize-width={1024}
@@ -28,6 +27,8 @@ export default function Lighting() {
         shadow-camera-bottom={-60}
         shadow-bias={-0.0005}
         shadow-normalBias={0.02}
+        shadow-radius={4}
+        shadow-blurSamples={16}
       />
     </group>
   );
