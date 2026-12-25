@@ -20,12 +20,13 @@ export default function ShadowEntity() {
   const { camera } = useThree();
   const groupRef = useRef<THREE.Group | null>(null);
 
+// SỬA Ở PROMPT 4: Entity xuất hiện sau khi evidenceViewed >= 5, ẩn khi mở Bảng suy luận/Sổ tay/Khám xét.
   const phase = useGameStore((s) => s.phase);
   const entityActive = useGameStore((s) => s.entityActive);
-  const cluesCollected = useGameStore((s) => s.cluesCollected);
+  const deductionOpen = useGameStore((s) => s.deductionOpen);
+  const notebookOpen = useGameStore((s) => s.notebookOpen);
+  const examiningId = useGameStore((s) => s.examiningId);
   const setEntityNearOverlay = useGameStore((s) => s.setEntityNearOverlay);
-  const setJumpscareFlicker = useGameStore((s) => s.setJumpscareFlicker);
-  const setPhase = useGameStore((s) => s.setPhase);
 
   const [visible, setVisible] = useState(true);
   const currentWpIdx = useRef(0);
@@ -33,51 +34,12 @@ export default function ShadowEntity() {
   const lookTimer = useRef(0);
   const respawnTimer = useRef(0);
   const isRespawning = useRef(false);
-  const endingTriggered = useRef(false);
-
   const forwardVec = useRef(new THREE.Vector3());
   const toEntityVec = useRef(new THREE.Vector3());
   const targetPos = useRef(new THREE.Vector3(...ENTITY_WAYPOINTS[0]));
 
-  // Kích hoạt jumpscare nhẹ 1 lần duy nhất khi thu thập clue 5
-  useEffect(() => {
-    if (cluesCollected === 5 && !endingTriggered.current) {
-      endingTriggered.current = true;
-      setVisible(true);
-      isRespawning.current = false;
-
-      // Đặt entity ngay sau lưng người chơi (cách 1.5 m)
-      const camDir = new THREE.Vector3();
-      camera.getWorldDirection(camDir);
-      camDir.y = 0;
-      camDir.normalize();
-      if (groupRef.current) {
-        groupRef.current.position.set(
-          camera.position.x - camDir.x * 1.5,
-          0.15,
-          camera.position.z - camDir.z * 1.5,
-        );
-      }
-
-      audioManager.playReverseScream();
-      setJumpscareFlicker(true);
-
-      const t1 = setTimeout(() => {
-        setJumpscareFlicker(false);
-        setVisible(false);
-        setEntityNearOverlay(false);
-        setPhase('ended');
-        if (document.pointerLockElement) {
-          document.exitPointerLock();
-        }
-      }, 1800);
-
-      return () => clearTimeout(t1);
-    }
-  }, [cluesCollected, camera, setJumpscareFlicker, setEntityNearOverlay, setPhase]);
-
   useFrame((_, delta) => {
-    if (!entityActive || phase !== 'playing' || endingTriggered.current) {
+    if (!entityActive || phase !== 'playing' || deductionOpen || notebookOpen || examiningId !== null) {
       setEntityNearOverlay(false);
       return;
     }
@@ -159,7 +121,7 @@ export default function ShadowEntity() {
     }
   });
 
-  if (!entityActive || !visible) return null;
+  if (!entityActive || !visible || deductionOpen) return null;
 
   return (
     <group ref={groupRef} position={ENTITY_WAYPOINTS[0]}>
