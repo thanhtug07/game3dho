@@ -28,8 +28,10 @@ import Notebook from '@/components/notebook/Notebook';
 import DeductionBoard from '@/components/deduction/DeductionBoard';
 import SuspectGuessScreen from '@/components/suspects/SuspectGuessScreen';
 import GameOverScreen from '@/components/ending/GameOverScreen';
+// SỬA Ở PROMPT 8: DPR cap theo thiết bị, AdaptiveQuality, frameloop="demand" khi scene tĩnh.
 import { useGameStore } from '@/lib/store/useGameStore';
-import { useIsMobile } from '@/lib/hooks/useIsMobile';
+import { useDeviceTier } from '@/components/performance/useDeviceTier';
+import AdaptiveQuality from '@/components/performance/AdaptiveQuality';
 
 // Chỉ load ở client
 const StaticScene = dynamic(() => import('./StaticScene'), { ssr: false });
@@ -39,14 +41,22 @@ export default function GameCanvas() {
   const entityNearOverlay = useGameStore((s) => s.entityNearOverlay);
   const jumpscareFlicker = useGameStore((s) => s.jumpscareFlicker);
   const setNotebookOpen = useGameStore((s) => s.setNotebookOpen);
-  const isMobile = useIsMobile();
+  const notebookOpen = useGameStore((s) => s.notebookOpen);
+  const deductionOpen = useGameStore((s) => s.deductionOpen);
+  const suspectGuessOpen = useGameStore((s) => s.suspectGuessOpen);
+  const examiningId = useGameStore((s) => s.examiningId);
+  const { isMobile, dpr } = useDeviceTier();
   const [postFXDisabled, setPostFXDisabled] = useState(false);
+
+  const isStaticOverlay =
+    phase !== 'playing' || notebookOpen || deductionOpen || suspectGuessOpen || examiningId !== null;
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-night">
       <Canvas
         shadows="soft"
-        dpr={[1, 2]}
+        dpr={dpr}
+        frameloop={isStaticOverlay ? 'demand' : 'always'}
         camera={{ fov: 75, near: 0.1, far: 200 }}
         gl={{
           antialias: true,
@@ -56,6 +66,7 @@ export default function GameCanvas() {
         }}
       >
         <Suspense fallback={null}>
+          <AdaptiveQuality />
           <StaticScene />
           <PostFX disabled={postFXDisabled} />
         </Suspense>
