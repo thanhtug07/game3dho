@@ -21,7 +21,16 @@ import {
 } from '@/lib/utils/proceduralTextures';
 import { useGameStore } from '@/lib/store/useGameStore';
 import { audioManager } from '@/lib/audio/audioManager';
+// SỬA Ở PROMPT 5: Gắn thế giới xóm nhỏ Bắc Bộ (Road, RiceField, Pond, NeighborHouses, BananaBushes, PowerPoles, Atmosphere, Lighting)
 import { Sky } from './Sky';
+import Road from './Road';
+import RiceField from './RiceField';
+import Pond from './Pond';
+import NeighborHouses from './NeighborHouses';
+import BananaBushes from './BananaBushes';
+import PowerPoles from './PowerPoles';
+import Atmosphere from './Atmosphere';
+import Lighting from './Lighting';
 import PlayerController from '@/components/player/PlayerController';
 import Flashlight from '@/components/player/Flashlight';
 import { InteractionProvider } from '@/components/interaction/InteractionSystem';
@@ -82,12 +91,17 @@ export default function StaticScene() {
 
   return (
     <InteractionProvider>
-      <fog attach="fog" args={[COLORS.night, 8, 28]} />
+      <Atmosphere />
       <Sky />
+      <Lighting />
 
-      {/* Ánh sáng môi trường ban đêm (không cast shadow) */}
-      <ambientLight intensity={0.22} color={COLORS.nightBlue} />
-      <directionalLight position={[12, 18, 10]} intensity={0.45} color={COLORS.moon} />
+      {/* Xóm nhỏ Bắc Bộ dọc đường 50m */}
+      <Road />
+      <RiceField />
+      <Pond />
+      <NeighborHouses />
+      <BananaBushes />
+      <PowerPoles />
 
       {/* Người chơi & Đèn pin */}
       <PlayerController />

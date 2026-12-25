@@ -41,6 +41,7 @@ export interface GameState {
   doorBackOpen: boolean;
 
   // Entity & UI
+  inHouseArea: boolean;
   entityActive: boolean;
   entityNearOverlay: boolean;
   jumpscareFlicker: boolean;
@@ -64,6 +65,7 @@ export interface GameState {
   collectBattery: (id: string) => void;
   toggleDoorFront: () => void;
   toggleDoorBack: () => void;
+  setInHouseArea: (v: boolean) => void;
   setEntityNearOverlay: (near: boolean) => void;
   setJumpscareFlicker: (v: boolean) => void;
   clearToast: () => void;
@@ -92,6 +94,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   doorFrontOpen: false,
   doorBackOpen: false,
 
+  inHouseArea: false,
   entityActive: false,
   entityNearOverlay: false,
   jumpscareFlicker: false,
@@ -193,6 +196,8 @@ export const useGameStore = create<GameState>((set, get) => ({
   toggleDoorFront: () => set((s) => ({ doorFrontOpen: !s.doorFrontOpen })),
 
   toggleDoorBack: () => set((s) => ({ doorBackOpen: !s.doorBackOpen })),
+
+  setInHouseArea: (v) => set({ inHouseArea: v }),
 
   setEntityNearOverlay: (near) => set({ entityNearOverlay: near }),
 

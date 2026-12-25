@@ -8,11 +8,14 @@
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+// SỬA Ở PROMPT 5: Thêm SMAA và ToneMapping ACES_FILMIC
 import {
   Bloom,
   ChromaticAberration,
   EffectComposer,
   Noise,
+  SMAA,
+  ToneMapping,
   Vignette,
 } from '@react-three/postprocessing';
 import * as THREE from 'three';
@@ -54,6 +57,8 @@ export default function PostFX({ disabled = false }: { disabled?: boolean }) {
         radialModulation={false}
         modulationOffset={0.15}
       />
+      <SMAA />
+      <ToneMapping />
     </EffectComposer>
   );
 }
