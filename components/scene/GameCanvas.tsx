@@ -1,8 +1,7 @@
 // ============================================================================
 // components/scene/GameCanvas.tsx
-// Wrapper <Canvas> + Suspense. StaticScene (chứa toàn bộ nội dung 3D) được
-// import ĐỘNG với ssr:false để three.js KHÔNG chạy lúc server-render
-// (tránh lỗi document/window). HUD được vẽ đè lên trên (pointer-events: none).
+// SỬA Ở GĐ 2: Bật shadows cho đèn pin, gắn HUD, InteractPrompt, ClueToast,
+// PauseMenu, EndingScreen, crosshair, và overlay entity/jumpscare.
 // ============================================================================
 
 'use client';
@@ -11,16 +10,26 @@ import { Canvas } from '@react-three/fiber';
 import { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { Hud } from '@/components/hud/Hud';
+import InteractPrompt from '@/components/interaction/InteractPrompt';
+import ClueToast from '@/components/clues/ClueToast';
+import PauseMenu from '@/components/ui/PauseMenu';
+import EndingScreen from '@/components/ending/EndingScreen';
+import { useGameStore } from '@/lib/store/useGameStore';
 
 // Chỉ load ở client
 const StaticScene = dynamic(() => import('./StaticScene'), { ssr: false });
 
 export default function GameCanvas() {
+  const phase = useGameStore((s) => s.phase);
+  const entityNearOverlay = useGameStore((s) => s.entityNearOverlay);
+  const jumpscareFlicker = useGameStore((s) => s.jumpscareFlicker);
+
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-night">
       <Canvas
-        shadows={false}
+        shadows
         dpr={[1, 2]}
+        camera={{ fov: 75, near: 0.1, far: 100 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
         <Suspense fallback={null}>
@@ -28,8 +37,27 @@ export default function GameCanvas() {
         </Suspense>
       </Canvas>
 
-      {/* HUD khung đè lên scene */}
+      {/* Tâm ngắm giữa màn hình */}
+      {phase === 'playing' && (
+        <div className="pointer-events-none fixed left-1/2 top-1/2 z-30 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-bone/70" />
+      )}
+
+      {/* Overlay tối khi đứng gần entity (< 2m) */}
+      {entityNearOverlay && (
+        <div className="pointer-events-none fixed inset-0 z-20 bg-black/20 transition-opacity duration-300" />
+      )}
+
+      {/* Flicker đen 3 lần trong 0.3s khi thu clue 5 */}
+      {jumpscareFlicker && (
+        <div className="pointer-events-none fixed inset-0 z-40 animate-pulse bg-black/90" />
+      )}
+
+      {/* HUD & UI */}
       <Hud />
+      <InteractPrompt />
+      <ClueToast />
+      <PauseMenu />
+      <EndingScreen />
     </div>
   );
 }

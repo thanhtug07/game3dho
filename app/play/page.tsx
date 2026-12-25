@@ -10,8 +10,10 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+// SỬA Ở GĐ 2: Nhấn ESC khi đang chơi mở PauseMenu thay vì thoát thẳng về /
 import DisclaimerModal from '@/components/ui/DisclaimerModal';
 import { STORAGE_KEY_ACCEPTED } from '@/lib/constants';
+import { useGameStore } from '@/lib/store/useGameStore';
 
 // GameCanvas kéo theo three.js + R3F: chỉ tải ở client
 const GameCanvas = dynamic(() => import('@/components/scene/GameCanvas'), {
@@ -46,14 +48,19 @@ export default function PlayPage() {
     router.push('/');
   }, [router]);
 
-  // Phím ESC: thoát về trang chủ (theo cam kết trong modal)
+  // Phím ESC: mở PauseMenu khi đang chơi
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') router.push('/');
+      if (e.key === 'Escape') {
+        const state = useGameStore.getState();
+        if (state.phase === 'playing') {
+          state.setPhase('paused');
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [router]);
+  }, []);
 
   const showModal = accepted === false;
 
