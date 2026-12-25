@@ -1,12 +1,13 @@
 // ============================================================================
 // components/scene/Atmosphere.tsx
-// Sương mù dày (fog 10->80m) + 800 hạt bụi bay lơ lửng trong không khí đêm.
+// Sương mù dày (fog 10->80m) + 800 hạt bụi bay lơ lửng + Sparkles đom đóm đêm.
 // ============================================================================
 
 'use client';
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 
 export default function Atmosphere() {
@@ -49,6 +50,17 @@ export default function Atmosphere() {
           depthWrite={false}
         />
       </points>
+
+      {/* Đom đóm nhẹ quanh ruộng & ao */}
+      <Sparkles
+        count={45}
+        scale={[30, 3, 55]}
+        position={[0, 1.2, 28]}
+        size={1.4}
+        speed={0.25}
+        opacity={0.35}
+        color="#d9e6a3"
+      />
     </group>
   );
 }
