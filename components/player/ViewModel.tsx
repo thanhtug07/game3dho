@@ -1,6 +1,6 @@
 // ============================================================================
 // components/player/ViewModel.tsx
-// ViewModel 2 tay first-person giống ảnh mẫu + đèn fill cục bộ + blend mượt.
+// ViewModel 2 cánh tay first-person chĩa chéo ra trước giống ảnh mẫu + fill/rim light.
 // ============================================================================
 
 'use client';
@@ -31,7 +31,6 @@ export default function ViewModel() {
     const lArm = leftArmRef.current;
     if (!g || !rArm || !lArm) return;
 
-    // Đồng bộ ViewModel theo camera
     g.position.copy(camera.position);
     g.quaternion.copy(camera.quaternion);
 
@@ -39,9 +38,9 @@ export default function ViewModel() {
     const breathY = Math.sin(t * 1.2) * 0.004;
     const breathX = Math.cos(t * 0.8) * 0.002;
 
-    const targetRightY = (flashlightOn ? -0.19 : -0.3) + breathY;
-    const targetRightX = 0.2 + breathX;
-    const targetLeftY = (isExamining ? -0.14 : -0.18) - breathY;
+    const targetRightY = (flashlightOn ? -0.18 : -0.26) + breathY;
+    const targetRightX = 0.16 + breathX;
+    const targetLeftY = (isExamining ? -0.1 : -0.14) - breathY;
 
     const k = 1 - Math.exp(-10 * delta);
     rArm.position.x = THREE.MathUtils.lerp(rArm.position.x, targetRightX, k);
@@ -53,14 +52,15 @@ export default function ViewModel() {
 
   return (
     <group ref={groupRef}>
-      {/* Đèn fill cục bộ cho ViewModel để tay luôn rõ trong bóng tối */}
-      <pointLight position={[0, 0.1, -0.25]} intensity={0.9} distance={1.5} color="#fff2dd" />
+      {/* Đèn fill + rim cục bộ giúp da và găng nổi khối 3D */}
+      <pointLight position={[0.1, 0.15, -0.2]} intensity={1.1} distance={2.0} color="#ffeedd" />
+      <pointLight position={[-0.2, 0.2, -0.3]} intensity={0.7} distance={2.0} color="#8aa8d0" />
 
-      {/* Tay phải: găng đen hở ngón + băng cổ tay + đèn pin */}
+      {/* Tay phải (tiền cảnh): cẳng tay từ dưới-phải chĩa chéo sang trái-trước */}
       <group
         ref={rightArmRef}
-        position={[0.2, -0.19, -0.42]}
-        rotation={[0.15, -0.25, 0.25]}
+        position={[0.16, -0.18, -0.38]}
+        rotation={[0.2, 0.85, 0.35]}
       >
         <RightHandRig
           skinMat={materials.skin}
@@ -70,11 +70,11 @@ export default function ViewModel() {
         />
       </group>
 
-      {/* Tay trái: tay trần mở xòe */}
+      {/* Tay trái (hậu cảnh-trái): cẳng tay từ trên-trái chĩa chéo ra trước */}
       <group
         ref={leftArmRef}
-        position={[-0.16, -0.18, -0.48]}
-        rotation={[0.2, 0.35, -0.3]}
+        position={[-0.14, -0.14, -0.44]}
+        rotation={[0.25, -0.75, -0.35]}
       >
         <LeftHandRig skinMat={materials.skin} />
       </group>
