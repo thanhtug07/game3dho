@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { useGameStore } from '@/lib/store/useGameStore';
 import { resolveCollision } from '@/lib/collision/collisionBoxes';
 import { audioManager, FootstepSurface } from '@/lib/audio/audioManager';
+import { SPAWN_LOOK_AT, SPAWN_POSITION } from '@/lib/spawn';
 import { mobileJoystickInput } from '@/components/mobile/VirtualJoystick';
 
 const WALK_SPEED = 3.0;
@@ -36,10 +37,10 @@ export default function PlayerController() {
   const right = useRef(new THREE.Vector3());
   const moveDir = useRef(new THREE.Vector3());
 
-  // Đặt vị trí spawn [0, 1.7, 6] và hướng nhìn về phía bắc (0, 1.5, -2.5)
+  // Đặt vị trí spawn [0, 1.7, 50] và hướng nhìn về phía bắc (0, 1.5, 0)
   useEffect(() => {
-    camera.position.set(0, EYE_HEIGHT, 6);
-    camera.lookAt(0, 1.5, -2.5);
+    camera.position.set(...SPAWN_POSITION);
+    camera.lookAt(...SPAWN_LOOK_AT);
   }, [camera]);
 
   // Lắng nghe phím di chuyển
@@ -116,6 +117,12 @@ export default function PlayerController() {
 
     // Cập nhật vị trí listener cho spatial audio
     audioManager.updateListener(camera.position.x, camera.position.y, camera.position.z);
+
+    // Cập nhật trạng thái đã đến khu vực nhà chính (z <= 10)
+    const inHouse = useGameStore.getState().inHouseArea;
+    if (!inHouse && camera.position.z <= 10) {
+      useGameStore.getState().setInHouseArea(true);
+    }
 
     // Head bob & bước chân
     const speedSq = velocity.current.x * velocity.current.x + velocity.current.z * velocity.current.z;

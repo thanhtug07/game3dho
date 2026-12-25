@@ -268,3 +268,120 @@ export function createWindowTexture(): THREE.CanvasTexture {
   tex.needsUpdate = true;
   return tex;
 }
+
+// SỬA Ở PROMPT 5: Normal map procedural (Sobel filter) + texture đường đất & ruộng lúa
+export function createNormalMapFromCanvas(
+  sourceCanvas: HTMLCanvasElement,
+  strength = 2.0,
+): THREE.CanvasTexture {
+  if (typeof document === 'undefined') return fallbackTexture();
+  const w = sourceCanvas.width;
+  const h = sourceCanvas.height;
+  const srcCtx = sourceCanvas.getContext('2d');
+  if (!srcCtx) return fallbackTexture();
+  const srcData = srcCtx.getImageData(0, 0, w, h).data;
+
+  const outCanvas = createCanvas(w);
+  const outCtx = outCanvas.getContext('2d')!;
+  const outImg = outCtx.createImageData(w, h);
+  const out = outImg.data;
+
+  const lum = (x: number, y: number) => {
+    const cx = (x + w) % w;
+    const cy = (y + h) % h;
+    const idx = (cy * w + cx) * 4;
+    return (srcData[idx] * 0.299 + srcData[idx + 1] * 0.587 + srcData[idx + 2] * 0.114) / 255;
+  };
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const tl = lum(x - 1, y - 1);
+      const t = lum(x, y - 1);
+      const tr = lum(x + 1, y - 1);
+      const l = lum(x - 1, y);
+      const r = lum(x + 1, y);
+      const bl = lum(x - 1, y + 1);
+      const b = lum(x, y + 1);
+      const br = lum(x + 1, y + 1);
+
+      const dx = (tr + 2 * r + br - (tl + 2 * l + bl)) * strength;
+      const dy = (bl + 2 * b + br - (tl + 2 * t + tr)) * strength;
+      const dz = 1.0;
+      const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+      const idx = (y * w + x) * 4;
+      out[idx] = Math.floor(((-dx / len) * 0.5 + 0.5) * 255);
+      out[idx + 1] = Math.floor(((-dy / len) * 0.5 + 0.5) * 255);
+      out[idx + 2] = Math.floor(((dz / len) * 0.5 + 0.5) * 255);
+      out[idx + 3] = 255;
+    }
+  }
+
+  outCtx.putImageData(outImg, 0, 0);
+  const tex = new THREE.CanvasTexture(outCanvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createDirtRoadTexture(repeatX = 2, repeatY = 20): {
+  map: THREE.CanvasTexture;
+  normalMap: THREE.CanvasTexture;
+} {
+  if (typeof document === 'undefined') {
+    return { map: fallbackTexture(), normalMap: fallbackTexture() };
+  }
+  const size = 256;
+  const canvas = createCanvas(size);
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#3a2a1f';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 600; i++) {
+    ctx.fillStyle =
+      Math.random() > 0.5 ? 'rgba(25, 18, 12, 0.35)' : 'rgba(85, 65, 48, 0.25)';
+    ctx.beginPath();
+    ctx.arc(Math.random() * size, Math.random() * size, 1 + Math.random() * 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const map = new THREE.CanvasTexture(canvas);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(repeatX, repeatY);
+  map.needsUpdate = true;
+
+  const normalMap = createNormalMapFromCanvas(canvas, 2.5);
+  normalMap.repeat.set(repeatX, repeatY);
+  return { map, normalMap };
+}
+
+export function createRiceFieldTexture(repeatX = 20, repeatY = 40): {
+  map: THREE.CanvasTexture;
+  normalMap: THREE.CanvasTexture;
+} {
+  if (typeof document === 'undefined') {
+    return { map: fallbackTexture(), normalMap: fallbackTexture() };
+  }
+  const size = 256;
+  const canvas = createCanvas(size);
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#1b2618';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let y = 0; y < size; y += 8) {
+    ctx.fillStyle = y % 16 === 0 ? 'rgba(15, 22, 14, 0.45)' : 'rgba(46, 68, 38, 0.35)';
+    ctx.fillRect(0, y, size, 4);
+  }
+
+  const map = new THREE.CanvasTexture(canvas);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(repeatX, repeatY);
+  map.needsUpdate = true;
+
+  const normalMap = createNormalMapFromCanvas(canvas, 1.8);
+  normalMap.repeat.set(repeatX, repeatY);
+  return { map, normalMap };
+}

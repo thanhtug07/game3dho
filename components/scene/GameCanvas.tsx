@@ -7,8 +7,10 @@
 // SỬA Ở PROMPT 4: Gắn CaseFileScreen, ExamineMode, Notebook, DeductionBoard
 'use client';
 
+// SỬA Ở PROMPT 5: shadows="soft", ACESFilmicToneMapping, far: 200
 import { Canvas } from '@react-three/fiber';
 import { Suspense, useState } from 'react';
+import * as THREE from 'three';
 import dynamic from 'next/dynamic';
 import { Hud } from '@/components/hud/Hud';
 import InteractPrompt from '@/components/interaction/InteractPrompt';
@@ -41,10 +43,15 @@ export default function GameCanvas() {
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-night">
       <Canvas
-        shadows
+        shadows="soft"
         dpr={[1, 2]}
-        camera={{ fov: 75, near: 0.1, far: 100 }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        camera={{ fov: 75, near: 0.1, far: 200 }}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 0.8,
+        }}
       >
         <Suspense fallback={null}>
           <StaticScene />

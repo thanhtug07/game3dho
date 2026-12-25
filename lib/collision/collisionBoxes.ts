@@ -17,8 +17,9 @@ export const PLAYER_RADIUS = 0.3;
 // Danh sách AABB tĩnh (luôn chặn)
 export const STATIC_COLLIDERS: AABB[] = [
   // --- KHU A: Sân trước (15x15m, tâm [0, 0, 5] => X: [-7.5, 7.5], Z: [-2.5, 12.5]) ---
-  // Tường nam (kèm cổng gỗ lim đóng)
-  { id: 'wall_a_south', minX: -7.8, maxX: 7.8, minZ: 12.2, maxZ: 12.8 },
+  // Tường nam (chừa lối cổng x in [-1.0, 1.0] để đi từ đường làng 50m vào sân)
+  { id: 'wall_a_south_left', minX: -7.8, maxX: -1.0, minZ: 12.2, maxZ: 12.8 },
+  { id: 'wall_a_south_right', minX: 1.0, maxX: 7.8, minZ: 12.2, maxZ: 12.8 },
   // Cột cổng nam (2 cột gạch)
   { id: 'gate_pillar_left', minX: -1.5, maxX: -0.9, minZ: 11.7, maxZ: 12.3 },
   { id: 'gate_pillar_right', minX: 0.9, maxX: 1.5, minZ: 11.7, maxZ: 12.3 },

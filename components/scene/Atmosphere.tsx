@@ -1,0 +1,54 @@
+// ============================================================================
+// components/scene/Atmosphere.tsx
+// Sương mù dày (fog 10->80m) + 800 hạt bụi bay lơ lửng trong không khí đêm.
+// ============================================================================
+
+'use client';
+
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+
+export default function Atmosphere() {
+  const pointsRef = useRef<THREE.Points | null>(null);
+
+  const positions = useMemo(() => {
+    const count = 800;
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      arr[i * 3] = (Math.random() - 0.5) * 40;
+      arr[i * 3 + 1] = 0.2 + Math.random() * 6;
+      arr[i * 3 + 2] = -15 + Math.random() * 75;
+    }
+    return arr;
+  }, []);
+
+  useFrame((state) => {
+    if (pointsRef.current) {
+      pointsRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.3) * 0.15;
+    }
+  });
+
+  return (
+    <group>
+      <fog attach="fog" args={['#0A0A0F', 10, 80]} />
+      <points ref={pointsRef}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={positions.length / 3}
+            array={positions}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          size={0.04}
+          color="#c8d0dc"
+          transparent
+          opacity={0.12}
+          depthWrite={false}
+        />
+      </points>
+    </group>
+  );
+}
