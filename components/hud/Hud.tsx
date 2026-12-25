@@ -10,10 +10,12 @@
 import { BatteryBar } from './BatteryBar';
 import { ClueCounter } from './ClueCounter';
 import { ObjectiveHud } from './ObjectiveHud';
+import { FpsCounter } from './FpsCounter';
 
 export function Hud() {
   return (
     <div className="pointer-events-none fixed inset-0 z-50">
+      <FpsCounter />
       <BatteryBar />
       <ClueCounter />
       <ObjectiveHud />

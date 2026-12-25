@@ -94,8 +94,8 @@ export default function Flashlight() {
       decay={2.0}
       color="#fff5e0"
       castShadow
-      shadow-mapSize-width={1024}
-      shadow-mapSize-height={1024}
+      shadow-mapSize-width={512}
+      shadow-mapSize-height={512}
       shadow-bias={-0.0001}
     />
   );
