@@ -14,13 +14,14 @@ export default function Road() {
 
   return (
     <group>
-      {/* Mặt đường đất */}
+      {/* Mặt đường đất nện */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 36]} receiveShadow>
         <planeGeometry args={[4.2, 84]} />
         <meshStandardMaterial
           map={map}
           normalMap={normalMap}
-          roughness={0.95}
+          color="#5c4938"
+          roughness={0.9}
           metalness={0}
         />
       </mesh>

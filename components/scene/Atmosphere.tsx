@@ -32,7 +32,7 @@ export default function Atmosphere() {
 
   return (
     <group>
-      <fogExp2 attach="fog" args={['#0A0A0F', 0.015]} />
+      <fogExp2 attach="fog" args={['#0a1218', 0.013]} />
       <points ref={pointsRef}>
         <bufferGeometry>
           <bufferAttribute
