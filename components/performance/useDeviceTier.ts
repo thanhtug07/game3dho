@@ -9,6 +9,6 @@ import { useIsMobile } from '@/lib/hooks/useIsMobile';
 
 export function useDeviceTier() {
   const isMobile = useIsMobile();
-  const dpr: [number, number] = isMobile ? [1, 1.5] : [1, 2];
+  const dpr: [number, number] = isMobile ? [1, 1] : [1, 1.5];
   return { isMobile, dpr };
 }

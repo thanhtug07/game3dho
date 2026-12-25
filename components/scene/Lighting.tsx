@@ -20,8 +20,8 @@ export default function Lighting() {
         intensity={0.6}
         color="#8aa0c0"
         castShadow={!isMobile}
-        shadow-mapSize-width={isMobile ? 1024 : 2048}
-        shadow-mapSize-height={isMobile ? 1024 : 2048}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
         shadow-camera-left={-60}
         shadow-camera-right={60}
         shadow-camera-top={60}
