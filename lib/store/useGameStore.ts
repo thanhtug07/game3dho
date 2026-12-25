@@ -1,65 +1,73 @@
 // ============================================================================
 // lib/store/useGameStore.ts
-// SỬA Ở GĐ 2: Mở rộng store cho gameplay (đèn pin, manh mối, cửa, entity, pause, ending).
+// SỬA Ở PROMPT 4: Store cho cơ chế Thám tử tự suy luận (không trợ giúp).
+// Quản lý CaseFile, Examine Mode, Notebook, Deduction Board, Entity & Ending.
 // ============================================================================
 
 import { create } from 'zustand';
-import { INITIAL_CLUES } from '@/components/clues/clues';
+import { EVIDENCE_ITEMS } from '@/lib/evidence';
+import { AnswerChoice, PlayerAnswers } from '@/lib/answers';
 
-export type GamePhase = 'idle' | 'playing' | 'paused' | 'ended';
+export type GamePhase = 'casefile' | 'playing' | 'paused' | 'ended';
 
-export interface ActiveToast {
-  title: string;
-  description: string;
+export interface NoteEntry {
+  id: string;
+  name: string;
+  noteText: string;
 }
 
 export interface GameState {
-  /** Pin đèn pin: 0 - 100 */
   battery: number;
-  /** Đèn pin đang bật hay tắt */
   flashlightOn: boolean;
-  /** Người chơi đang chạy nhanh (Shift) */
   isRunning: boolean;
-  /** Số manh mối đã thu thập: 0 - 5 */
-  cluesCollected: number;
-  /** Danh sách ID manh mối đã thu */
-  collectedClueIds: string[];
-  /** Danh sách ID pin dự phòng đã nhặt */
-  collectedBatteryIds: string[];
-  /** Giai đoạn game */
   phase: GamePhase;
-  /** Entity kích hoạt khi cluesCollected >= 3 */
-  entityActive: boolean;
-  /** Màn hình tối đi khi đứng gần entity (< 2m) */
-  entityNearOverlay: boolean;
-  /** Hiệu ứng flicker đen 3 lần khi thu clue 5 */
-  jumpscareFlicker: boolean;
-  /** Toast hiển thị khi thu clue */
-  activeToast: ActiveToast | null;
-  /** Prompt tương tác hiện giữa màn hình dưới */
-  focusedPrompt: string | null;
-  /** Trạng thái mở cửa gỗ lim hiên */
-  doorFrontOpen: boolean;
-  /** Trạng thái mở cửa vào phòng khách */
-  doorBackOpen: boolean;
-  /** Trạng thái mở ngăn kéo tủ */
-  drawerOpen: boolean;
 
-  // --- Actions ---
+  // Khám xét & Sổ tay
+  evidenceViewed: number;
+  notes: NoteEntry[];
+  diaryExamined: boolean;
+  examiningId: string | null;
+  notebookOpen: boolean;
+
+  // Bảng suy luận & Kết thúc
+  deductionOpen: boolean;
+  deductionJumpscareDone: boolean;
+  answers: PlayerAnswers;
+  finalScore: number | null;
+
+  // Pin & Cửa
+  collectedBatteryIds: string[];
+  doorFrontOpen: boolean;
+  doorBackOpen: boolean;
+
+  // Entity & UI
+  entityActive: boolean;
+  entityNearOverlay: boolean;
+  jumpscareFlicker: boolean;
+  toastMessage: string | null;
+  focusedPrompt: string | null;
+
+  // Actions
   setBattery: (v: number) => void;
   setFlashlightOn: (on: boolean) => void;
   toggleFlashlight: () => void;
   setIsRunning: (running: boolean) => void;
   setPhase: (p: GamePhase) => void;
-  collectClue: (id: string) => void;
+  startExamine: (id: string) => void;
+  closeExamine: () => void;
+  recordEvidence: (id: string) => void;
+  setNotebookOpen: (open: boolean) => void;
+  setDeductionOpen: (open: boolean) => void;
+  markDeductionJumpscareDone: () => void;
+  setAnswer: (q: keyof PlayerAnswers, choice: AnswerChoice) => void;
+  finishCase: (score: number) => void;
   collectBattery: (id: string) => void;
+  toggleDoorFront: () => void;
+  toggleDoorBack: () => void;
   setEntityNearOverlay: (near: boolean) => void;
   setJumpscareFlicker: (v: boolean) => void;
   clearToast: () => void;
   setFocusedPrompt: (prompt: string | null) => void;
-  toggleDoorFront: () => void;
-  toggleDoorBack: () => void;
-  toggleDrawer: () => void;
   resetGame: () => void;
 }
 
@@ -67,18 +75,28 @@ export const useGameStore = create<GameState>((set, get) => ({
   battery: 100,
   flashlightOn: true,
   isRunning: false,
-  cluesCollected: 0,
-  collectedClueIds: [],
+  phase: 'casefile',
+
+  evidenceViewed: 0,
+  notes: [],
+  diaryExamined: false,
+  examiningId: null,
+  notebookOpen: false,
+
+  deductionOpen: false,
+  deductionJumpscareDone: false,
+  answers: {},
+  finalScore: null,
+
   collectedBatteryIds: [],
-  phase: 'playing',
+  doorFrontOpen: false,
+  doorBackOpen: false,
+
   entityActive: false,
   entityNearOverlay: false,
   jumpscareFlicker: false,
-  activeToast: null,
+  toastMessage: null,
   focusedPrompt: null,
-  doorFrontOpen: false,
-  doorBackOpen: false,
-  drawerOpen: false,
 
   setBattery: (v) =>
     set((s) => {
@@ -103,25 +121,65 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   setPhase: (p) => set({ phase: p }),
 
-  collectClue: (id) => {
-    const state = get();
-    if (state.collectedClueIds.includes(id)) return;
-    const clue = INITIAL_CLUES.find((c) => c.id === id);
-    if (!clue) return;
+  startExamine: (id) => {
+    if (document.pointerLockElement) {
+      document.exitPointerLock();
+    }
+    set({ examiningId: id, focusedPrompt: null });
+  },
 
-    const nextIds = [...state.collectedClueIds, id];
-    const nextCount = nextIds.length;
+  closeExamine: () => set({ examiningId: null }),
+
+  // Tự động ghi vào sổ tay sau khi đọc 1.5s — chỉ lưu text thô, không đánh giá
+  recordEvidence: (id) => {
+    const state = get();
+    if (id === 'ev_diary' && !state.diaryExamined) {
+      set({ diaryExamined: true });
+    }
+    if (state.notes.some((n) => n.id === id)) return;
+    const item = EVIDENCE_ITEMS.find((e) => e.id === id);
+    if (!item) return;
+
+    const nextNotes = [...state.notes, { id: item.id, name: item.name, noteText: item.noteText }];
+    const nextCount = nextNotes.length;
 
     set({
-      collectedClueIds: nextIds,
-      cluesCollected: nextCount,
-      entityActive: nextCount >= 3,
-      activeToast: {
-        title: clue.title,
-        description: clue.description,
-      },
+      notes: nextNotes,
+      evidenceViewed: nextCount,
+      entityActive: nextCount >= 5,
+      toastMessage: 'Đã ghi vào sổ tay.',
     });
   },
+
+  setNotebookOpen: (open) => {
+    if (open && document.pointerLockElement) {
+      document.exitPointerLock();
+    }
+    set({ notebookOpen: open });
+  },
+
+  setDeductionOpen: (open) => {
+    if (open && document.pointerLockElement) {
+      document.exitPointerLock();
+    }
+    set({ deductionOpen: open, notebookOpen: false });
+  },
+
+  markDeductionJumpscareDone: () => set({ deductionJumpscareDone: true }),
+
+  setAnswer: (q, choice) =>
+    set((s) => ({
+      answers: { ...s.answers, [q]: choice },
+    })),
+
+  finishCase: (score) =>
+    set({
+      finalScore: score,
+      deductionOpen: false,
+      notebookOpen: false,
+      examiningId: null,
+      phase: 'ended',
+    }),
 
   collectBattery: (id) => {
     const state = get();
@@ -132,36 +190,40 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
   },
 
-  setEntityNearOverlay: (near) => set({ entityNearOverlay: near }),
-
-  setJumpscareFlicker: (v) => set({ jumpscareFlicker: v }),
-
-  clearToast: () => set({ activeToast: null }),
-
-  setFocusedPrompt: (prompt) => set({ focusedPrompt: prompt }),
-
   toggleDoorFront: () => set((s) => ({ doorFrontOpen: !s.doorFrontOpen })),
 
   toggleDoorBack: () => set((s) => ({ doorBackOpen: !s.doorBackOpen })),
 
-  toggleDrawer: () => set((s) => ({ drawerOpen: !s.drawerOpen })),
+  setEntityNearOverlay: (near) => set({ entityNearOverlay: near }),
+
+  setJumpscareFlicker: (v) => set({ jumpscareFlicker: v }),
+
+  clearToast: () => set({ toastMessage: null }),
+
+  setFocusedPrompt: (prompt) => set({ focusedPrompt: prompt }),
 
   resetGame: () =>
     set({
       battery: 100,
       flashlightOn: true,
       isRunning: false,
-      cluesCollected: 0,
-      collectedClueIds: [],
+      phase: 'casefile',
+      evidenceViewed: 0,
+      notes: [],
+      diaryExamined: false,
+      examiningId: null,
+      notebookOpen: false,
+      deductionOpen: false,
+      deductionJumpscareDone: false,
+      answers: {},
+      finalScore: null,
       collectedBatteryIds: [],
-      phase: 'playing',
+      doorFrontOpen: false,
+      doorBackOpen: false,
       entityActive: false,
       entityNearOverlay: false,
       jumpscareFlicker: false,
-      activeToast: null,
+      toastMessage: null,
       focusedPrompt: null,
-      doorFrontOpen: false,
-      doorBackOpen: false,
-      drawerOpen: false,
     }),
 }));

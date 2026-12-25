@@ -21,6 +21,9 @@ const EYE_HEIGHT = 1.7;
 export default function PlayerController() {
   const { camera } = useThree();
   const phase = useGameStore((s) => s.phase);
+  const examiningId = useGameStore((s) => s.examiningId);
+  const notebookOpen = useGameStore((s) => s.notebookOpen);
+  const deductionOpen = useGameStore((s) => s.deductionOpen);
   const setIsRunning = useGameStore((s) => s.setIsRunning);
   const doorFrontOpen = useGameStore((s) => s.doorFrontOpen);
   const doorBackOpen = useGameStore((s) => s.doorBackOpen);
@@ -56,7 +59,7 @@ export default function PlayerController() {
   }, []);
 
   useFrame((_, delta) => {
-    if (phase !== 'playing') {
+    if (phase !== 'playing' || examiningId !== null || notebookOpen || deductionOpen) {
       velocity.current.set(0, 0, 0);
       setIsRunning(false);
       return;

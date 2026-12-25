@@ -68,7 +68,11 @@ function InteractionScanner({
   lastHighlightedRef: React.MutableRefObject<THREE.Mesh | null>;
 }) {
   const { camera } = useThree();
+// SỬA Ở PROMPT 4: Bỏ hoàn toàn highlight emissive để không chỉ ra vật quan trọng
   const phase = useGameStore((s) => s.phase);
+  const examiningId = useGameStore((s) => s.examiningId);
+  const notebookOpen = useGameStore((s) => s.notebookOpen);
+  const deductionOpen = useGameStore((s) => s.deductionOpen);
   const setFocusedPrompt = useGameStore((s) => s.setFocusedPrompt);
 
   const forwardVec = useRef(new THREE.Vector3());
@@ -78,7 +82,14 @@ function InteractionScanner({
   // Lắng nghe phím E để kích hoạt focused.action()
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'KeyE' && useGameStore.getState().phase === 'playing') {
+      const s = useGameStore.getState();
+      if (
+        e.code === 'KeyE' &&
+        s.phase === 'playing' &&
+        !s.examiningId &&
+        !s.notebookOpen &&
+        !s.deductionOpen
+      ) {
         if (focusedRef.current && focusedRef.current.enabled) {
           focusedRef.current.action();
         }
@@ -89,18 +100,10 @@ function InteractionScanner({
   }, [focusedRef]);
 
   useFrame(() => {
-    if (phase !== 'playing') {
+    if (phase !== 'playing' || examiningId !== null || notebookOpen || deductionOpen) {
       if (focusedRef.current) {
         focusedRef.current = null;
         setFocusedPrompt(null);
-      }
-      if (lastHighlightedRef.current) {
-        const mat = lastHighlightedRef.current.material as THREE.MeshStandardMaterial;
-        if (mat && 'emissive' in mat) {
-          mat.emissive.setHex(0x000000);
-          mat.emissiveIntensity = 0;
-        }
-        lastHighlightedRef.current = null;
       }
       return;
     }
@@ -126,31 +129,12 @@ function InteractionScanner({
       }
     });
 
-    // Bỏ highlight mesh cũ nếu đổi đối tượng
-    const nextMesh = (closest as InteractableItem | null)?.highlightMesh ?? null;
-    if (lastHighlightedRef.current && lastHighlightedRef.current !== nextMesh) {
-      const oldMat = lastHighlightedRef.current.material as THREE.MeshStandardMaterial;
-      if (oldMat && 'emissive' in oldMat) {
-        oldMat.emissive.setHex(0x000000);
-        oldMat.emissiveIntensity = 0;
-      }
-      lastHighlightedRef.current = null;
-    }
-
     if (closest) {
       const target = closest as InteractableItem;
       if (focusedRef.current?.id !== target.id || focusedRef.current?.prompt !== target.prompt) {
         setFocusedPrompt(target.prompt);
       }
       focusedRef.current = target;
-      if (target.highlightMesh) {
-        const mat = target.highlightMesh.material as THREE.MeshStandardMaterial;
-        if (mat && 'emissive' in mat) {
-          mat.emissive.set('#f5a623');
-          mat.emissiveIntensity = 0.3;
-        }
-        lastHighlightedRef.current = target.highlightMesh;
-      }
     } else {
       if (focusedRef.current !== null) {
         focusedRef.current = null;

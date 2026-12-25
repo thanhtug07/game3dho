@@ -4,7 +4,7 @@
 // PauseMenu, EndingScreen, crosshair, và overlay entity/jumpscare.
 // ============================================================================
 
-// SỬA Ở GĐ 3: Gắn PostFX, AudioProvider, Mobile fallback (VirtualJoystick, MobileInteractButton, MobileFlashlightButton)
+// SỬA Ở PROMPT 4: Gắn CaseFileScreen, ExamineMode, Notebook, DeductionBoard
 'use client';
 
 import { Canvas } from '@react-three/fiber';
@@ -20,7 +20,12 @@ import PostFX from '@/components/scene/PostFX';
 import VirtualJoystick from '@/components/mobile/VirtualJoystick';
 import MobileInteractButton from '@/components/mobile/MobileInteractButton';
 import MobileFlashlightButton from '@/components/mobile/MobileFlashlightButton';
+import CaseFileScreen from '@/components/casefile/CaseFileScreen';
+import ExamineMode from '@/components/examine/ExamineMode';
+import Notebook from '@/components/notebook/Notebook';
+import DeductionBoard from '@/components/deduction/DeductionBoard';
 import { useGameStore } from '@/lib/store/useGameStore';
+import { useIsMobile } from '@/lib/hooks/useIsMobile';
 
 // Chỉ load ở client
 const StaticScene = dynamic(() => import('./StaticScene'), { ssr: false });
@@ -29,6 +34,8 @@ export default function GameCanvas() {
   const phase = useGameStore((s) => s.phase);
   const entityNearOverlay = useGameStore((s) => s.entityNearOverlay);
   const jumpscareFlicker = useGameStore((s) => s.jumpscareFlicker);
+  const setNotebookOpen = useGameStore((s) => s.setNotebookOpen);
+  const isMobile = useIsMobile();
   const [postFXDisabled, setPostFXDisabled] = useState(false);
 
   return (
@@ -62,12 +69,25 @@ export default function GameCanvas() {
 
       {/* HUD & UI */}
       <AudioProvider />
+      <CaseFileScreen />
+      <ExamineMode />
+      <Notebook />
+      <DeductionBoard />
       <Hud />
       <InteractPrompt />
       <ClueToast />
       <VirtualJoystick />
       <MobileInteractButton />
       <MobileFlashlightButton />
+      {isMobile && phase === 'playing' && (
+        <button
+          type="button"
+          onClick={() => setNotebookOpen(true)}
+          className="fixed left-6 top-6 z-40 rounded border border-bone/30 bg-black/70 px-3 py-1.5 text-xs text-bone backdrop-blur-sm"
+        >
+          Sổ tay
+        </button>
+      )}
       <PauseMenu
         postFXDisabled={postFXDisabled}
         onTogglePostFX={() => setPostFXDisabled((v) => !v)}
