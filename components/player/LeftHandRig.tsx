@@ -1,6 +1,7 @@
 // ============================================================================
 // components/player/LeftHandRig.tsx
-// Tay trái giải phẫu: để trần da, cẳng tay thuôn + bàn tay bo tròn + 5 ngón xòe.
+// Anatomical left hand: natural tapered forearm, rolled jacket sleeve cuff,
+// rounded wrist & palm with metacarpal contouring, and 5 fingers with nails.
 // ============================================================================
 
 'use client';
@@ -10,27 +11,50 @@ import HandFingers from './HandFingers';
 
 interface LeftHandRigProps {
   skinMat: THREE.Material;
+  nailMat?: THREE.Material;
+  sleeveMat?: THREE.Material;
+  curl?: number;
 }
 
-export default function LeftHandRig({ skinMat }: LeftHandRigProps) {
+export default function LeftHandRig({
+  skinMat,
+  nailMat,
+  sleeveMat,
+  curl = 0.14,
+}: LeftHandRigProps) {
   return (
     <group>
-      {/* Cẳng tay thuôn */}
+      {/* Tapered bare forearm */}
       <mesh position={[0, 0, 0.21]} rotation={[Math.PI / 2, 0, 0]} material={skinMat}>
-        <cylinderGeometry args={[0.03, 0.044, 0.36, 16]} />
+        <cylinderGeometry args={[0.03, 0.044, 0.36, 20]} />
       </mesh>
-      {/* Khuỷu tay bo tròn */}
-      <mesh position={[0, 0, 0.39]} material={skinMat}>
-        <sphereGeometry args={[0.044, 14, 14]} />
+      {/* Rolled jacket sleeve cuff transition */}
+      {sleeveMat && (
+        <>
+          <mesh position={[0, 0, 0.31]} rotation={[Math.PI / 2, 0, 0]} material={sleeveMat}>
+            <cylinderGeometry args={[0.046, 0.056, 0.2, 20]} />
+          </mesh>
+          <mesh position={[0, 0, 0.215]} material={sleeveMat}>
+            <torusGeometry args={[0.044, 0.0085, 10, 20]} />
+          </mesh>
+        </>
+      )}
+      {/* Rounded wrist joint */}
+      <mesh position={[0, 0, 0.035]} scale={[1.05, 0.68, 0.9]} material={skinMat}>
+        <sphereGeometry args={[0.031, 16, 12]} />
       </mesh>
 
-      {/* Lòng bàn tay giải phẫu bo tròn */}
-      <mesh position={[0, 0, -0.01]} scale={[1, 0.38, 1.2]} material={skinMat}>
-        <sphereGeometry args={[0.036, 16, 14]} />
+      {/* Rounded anatomical palm */}
+      <mesh position={[0, 0, -0.01]} scale={[1.04, 0.4, 1.24]} material={skinMat}>
+        <sphereGeometry args={[0.036, 20, 16]} />
+      </mesh>
+      {/* Thenar (thumb-side) muscle cushion */}
+      <mesh position={[0.02, -0.008, -0.006]} scale={[0.7, 0.48, 0.95]} material={skinMat}>
+        <sphereGeometry args={[0.024, 14, 12]} />
       </mesh>
 
-      {/* 5 ngón tay xòe tự nhiên */}
-      <HandFingers skinMat={skinMat} curl={0.14} mirror />
+      {/* 5 natural fingers with nails */}
+      <HandFingers skinMat={skinMat} nailMat={nailMat} curl={curl} mirror />
     </group>
   );
 }

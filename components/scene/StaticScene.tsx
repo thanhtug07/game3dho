@@ -12,12 +12,13 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { COLORS } from '@/lib/constants';
 import {
-  createBrickTexture,
+  createBrickPBR,
+  createConcretePBR,
   createMatTexture,
-  createPlasterTexture,
-  createRoofTileTexture,
+  createPlasterPBR,
+  createRoofTilePBR,
   createWindowTexture,
-  createWoodTexture,
+  createWoodPBR,
 } from '@/lib/utils/proceduralTextures';
 import { useGameStore } from '@/lib/store/useGameStore';
 import { audioManager } from '@/lib/audio/audioManager';
@@ -39,10 +40,15 @@ import Interactable from '@/components/interaction/Interactable';
 import ShadowEntity from '@/components/entity/ShadowEntity';
 
 export default function StaticScene() {
-  const brickTex = useMemo(() => createBrickTexture(), []);
-  const plasterTex = useMemo(() => createPlasterTexture(), []);
-  const woodTex = useMemo(() => createWoodTexture(), []);
-  const roofTex = useMemo(() => createRoofTileTexture(4, 2), []);
+  const brickPBR = useMemo(() => createBrickPBR(4, 4, 512), []);
+  const plasterPBR = useMemo(() => createPlasterPBR(2, 1, 512), []);
+  const woodPBR = useMemo(() => createWoodPBR(1, 1, 512), []);
+  const roofPBR = useMemo(() => createRoofTilePBR(4, 2, 512), []);
+  const concretePBR = useMemo(() => createConcretePBR(2, 1, 256), []);
+  const brickTex = brickPBR.map;
+  const plasterTex = plasterPBR.map;
+  const woodTex = woodPBR.map;
+  const roofTex = roofPBR.map;
   const matTex = useMemo(() => createMatTexture(2, 2), []);
   const windowTex = useMemo(() => createWindowTexture(), []);
 
@@ -117,41 +123,105 @@ export default function StaticScene() {
       {/* ================================================================= */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]} receiveShadow>
         <planeGeometry args={[15, 15]} />
-        <meshStandardMaterial map={brickTex} roughness={0.95} />
+        <meshStandardMaterial
+          map={brickTex}
+          normalMap={brickPBR.normalMap}
+          roughnessMap={brickPBR.roughnessMap}
+          roughness={0.92}
+        />
       </mesh>
 
       {/* Tường bao Khu A */}
       {/* Tường tây */}
-      <mesh position={[-7.5, 1.5, 5]} receiveShadow>
+      <mesh position={[-7.5, 1.5, 5]} receiveShadow castShadow>
         <boxGeometry args={[0.3, 3, 15]} />
-        <meshStandardMaterial map={plasterTex} roughness={0.9} />
+        <meshStandardMaterial
+          map={plasterTex}
+          normalMap={plasterPBR.normalMap}
+          roughnessMap={plasterPBR.roughnessMap}
+          roughness={0.94}
+        />
+      </mesh>
+      <mesh position={[-7.5, 3.04, 5]} receiveShadow>
+        <boxGeometry args={[0.42, 0.1, 15.1]} />
+        <meshStandardMaterial map={concretePBR.map} normalMap={concretePBR.normalMap} roughness={0.92} />
       </mesh>
       {/* Tường đông */}
-      <mesh position={[7.5, 1.5, 5]} receiveShadow>
+      <mesh position={[7.5, 1.5, 5]} receiveShadow castShadow>
         <boxGeometry args={[0.3, 3, 15]} />
-        <meshStandardMaterial map={plasterTex} roughness={0.9} />
+        <meshStandardMaterial
+          map={plasterTex}
+          normalMap={plasterPBR.normalMap}
+          roughnessMap={plasterPBR.roughnessMap}
+          roughness={0.94}
+        />
+      </mesh>
+      <mesh position={[7.5, 3.04, 5]} receiveShadow>
+        <boxGeometry args={[0.42, 0.1, 15.1]} />
+        <meshStandardMaterial map={concretePBR.map} normalMap={concretePBR.normalMap} roughness={0.92} />
       </mesh>
       {/* Tường nam (chừa cổng giữa) */}
-      <mesh position={[-4.5, 1.5, 12.5]} receiveShadow>
+      <mesh position={[-4.5, 1.5, 12.5]} receiveShadow castShadow>
         <boxGeometry args={[6.2, 3, 0.3]} />
-        <meshStandardMaterial map={plasterTex} roughness={0.9} />
+        <meshStandardMaterial
+          map={plasterTex}
+          normalMap={plasterPBR.normalMap}
+          roughnessMap={plasterPBR.roughnessMap}
+          roughness={0.94}
+        />
       </mesh>
-      <mesh position={[4.5, 1.5, 12.5]} receiveShadow>
+      <mesh position={[-4.5, 3.04, 12.5]} receiveShadow>
+        <boxGeometry args={[6.3, 0.1, 0.42]} />
+        <meshStandardMaterial map={concretePBR.map} normalMap={concretePBR.normalMap} roughness={0.92} />
+      </mesh>
+      <mesh position={[4.5, 1.5, 12.5]} receiveShadow castShadow>
         <boxGeometry args={[6.2, 3, 0.3]} />
-        <meshStandardMaterial map={plasterTex} roughness={0.9} />
+        <meshStandardMaterial
+          map={plasterTex}
+          normalMap={plasterPBR.normalMap}
+          roughnessMap={plasterPBR.roughnessMap}
+          roughness={0.94}
+        />
       </mesh>
-      {/* 2 cột gạch cao 2.5m hai bên cổng nam + cánh cổng gỗ lim đóng */}
-      <mesh position={[-1.2, 1.25, 12.0]} receiveShadow>
+      <mesh position={[4.5, 3.04, 12.5]} receiveShadow>
+        <boxGeometry args={[6.3, 0.1, 0.42]} />
+        <meshStandardMaterial map={concretePBR.map} normalMap={concretePBR.normalMap} roughness={0.92} />
+      </mesh>
+      {/* 2 cột gạch cao 2.5m hai bên cổng nam + mũ trụ + cánh cổng gỗ lim đóng */}
+      <mesh position={[-1.2, 1.25, 12.0]} receiveShadow castShadow>
         <boxGeometry args={[0.5, 2.5, 0.5]} />
-        <meshStandardMaterial map={brickTex} roughness={0.9} />
+        <meshStandardMaterial
+          map={brickTex}
+          normalMap={brickPBR.normalMap}
+          roughnessMap={brickPBR.roughnessMap}
+          roughness={0.9}
+        />
       </mesh>
-      <mesh position={[1.2, 1.25, 12.0]} receiveShadow>
+      <mesh position={[-1.2, 2.56, 12.0]} castShadow>
+        <boxGeometry args={[0.64, 0.14, 0.64]} />
+        <meshStandardMaterial map={concretePBR.map} normalMap={concretePBR.normalMap} roughness={0.9} />
+      </mesh>
+      <mesh position={[1.2, 1.25, 12.0]} receiveShadow castShadow>
         <boxGeometry args={[0.5, 2.5, 0.5]} />
-        <meshStandardMaterial map={brickTex} roughness={0.9} />
+        <meshStandardMaterial
+          map={brickTex}
+          normalMap={brickPBR.normalMap}
+          roughnessMap={brickPBR.roughnessMap}
+          roughness={0.9}
+        />
       </mesh>
-      <mesh position={[0, 1.1, 12.2]} receiveShadow>
+      <mesh position={[1.2, 2.56, 12.0]} castShadow>
+        <boxGeometry args={[0.64, 0.14, 0.64]} />
+        <meshStandardMaterial map={concretePBR.map} normalMap={concretePBR.normalMap} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 1.1, 12.2]} receiveShadow castShadow>
         <boxGeometry args={[1.9, 2.2, 0.12]} />
-        <meshStandardMaterial map={woodTex} roughness={0.85} />
+        <meshStandardMaterial
+          map={woodTex}
+          normalMap={woodPBR.normalMap}
+          roughnessMap={woodPBR.roughnessMap}
+          roughness={0.85}
+        />
       </mesh>
       <Interactable
         id="ev_gate"
@@ -162,13 +232,36 @@ export default function StaticScene() {
       />
 
       {/* Tường ngăn Khu A & Khu B tại z = -2.5 (chừa cửa 1.4m ở giữa) */}
-      <mesh position={[-4.1, 1.5, -2.5]} receiveShadow>
+      <mesh position={[-4.1, 1.5, -2.5]} receiveShadow castShadow>
         <boxGeometry args={[6.8, 3, 0.3]} />
-        <meshStandardMaterial map={plasterTex} roughness={0.9} />
+        <meshStandardMaterial
+          map={plasterTex}
+          normalMap={plasterPBR.normalMap}
+          roughnessMap={plasterPBR.roughnessMap}
+          roughness={0.94}
+        />
       </mesh>
-      <mesh position={[4.1, 1.5, -2.5]} receiveShadow>
+      <mesh position={[4.1, 1.5, -2.5]} receiveShadow castShadow>
         <boxGeometry args={[6.8, 3, 0.3]} />
-        <meshStandardMaterial map={plasterTex} roughness={0.9} />
+        <meshStandardMaterial
+          map={plasterTex}
+          normalMap={plasterPBR.normalMap}
+          roughnessMap={plasterPBR.roughnessMap}
+          roughness={0.94}
+        />
+      </mesh>
+      {/* Khung cửa gỗ lim mặt tiền */}
+      <mesh position={[0, 2.38, -2.5]} castShadow>
+        <boxGeometry args={[1.64, 0.16, 0.38]} />
+        <meshStandardMaterial map={woodTex} normalMap={woodPBR.normalMap} roughness={0.84} />
+      </mesh>
+      <mesh position={[-0.76, 1.15, -2.5]} castShadow>
+        <boxGeometry args={[0.12, 2.3, 0.36]} />
+        <meshStandardMaterial map={woodTex} normalMap={woodPBR.normalMap} roughness={0.84} />
+      </mesh>
+      <mesh position={[0.76, 1.15, -2.5]} castShadow>
+        <boxGeometry args={[0.12, 2.3, 0.36]} />
+        <meshStandardMaterial map={woodTex} normalMap={woodPBR.normalMap} roughness={0.84} />
       </mesh>
 
       {/* Giếng nước tại [4.5, 0, 2.5] + Clue 1 */}
@@ -260,9 +353,19 @@ export default function StaticScene() {
         <meshStandardMaterial map={brickTex} roughness={0.9} />
       </mesh>
       {/* Mái ngói âm dương nghiêng */}
-      <mesh position={[0, 3.25, -4.5]} rotation={[0.22, 0, 0]}>
+      <mesh position={[0, 3.25, -4.5]} rotation={[0.22, 0, 0]} castShadow receiveShadow>
         <boxGeometry args={[8.4, 0.15, 4.6]} />
-        <meshStandardMaterial map={roofTex} roughness={0.85} />
+        <meshStandardMaterial
+          map={roofTex}
+          normalMap={roofPBR.normalMap}
+          roughnessMap={roofPBR.roughnessMap}
+          roughness={0.86}
+        />
+      </mesh>
+      {/* Đòn tay hiên nhà */}
+      <mesh position={[0, 2.86, -2.62]} castShadow>
+        <boxGeometry args={[8.1, 0.14, 0.16]} />
+        <meshStandardMaterial map={woodTex} normalMap={woodPBR.normalMap} roughness={0.88} />
       </mesh>
       {/* 4 cột gỗ tròn */}
       {[
@@ -271,9 +374,14 @@ export default function StaticScene() {
         [-3.4, -6.0],
         [3.4, -6.0],
       ].map(([cx, cz], idx) => (
-        <mesh key={idx} position={[cx, 1.55, cz]} receiveShadow>
-          <cylinderGeometry args={[0.15, 0.15, 2.8, 12]} />
-          <meshStandardMaterial map={woodTex} roughness={0.85} />
+        <mesh key={idx} position={[cx, 1.55, cz]} receiveShadow castShadow>
+          <cylinderGeometry args={[0.15, 0.16, 2.8, 14]} />
+          <meshStandardMaterial
+            map={woodTex}
+            normalMap={woodPBR.normalMap}
+            roughnessMap={woodPBR.roughnessMap}
+            roughness={0.84}
+          />
         </mesh>
       ))}
 
@@ -359,8 +467,16 @@ export default function StaticScene() {
       {/* Sàn gỗ Khu C */}
       <mesh position={[2, 0.075, -9]} receiveShadow>
         <boxGeometry args={[10, 0.15, 5]} />
-        <meshStandardMaterial map={woodTex} roughness={0.85} />
+        <meshStandardMaterial
+          map={woodTex}
+          normalMap={woodPBR.normalMap}
+          roughnessMap={woodPBR.roughnessMap}
+          roughness={0.82}
+        />
       </mesh>
+      {/* Đèn bounce rất nhẹ bên trong để nhìn rõ manh mối & kết cấu gỗ */}
+      <pointLight position={[0, 2.6, -9]} color="#526a88" intensity={0.75} distance={10} decay={2} />
+      <pointLight position={[5, 2.6, -9]} color="#5a6c82" intensity={0.65} distance={8} decay={2} />
       {/* Trần Khu C */}
       <mesh position={[2, 3.15, -9]}>
         <boxGeometry args={[10.2, 0.15, 5.2]} />

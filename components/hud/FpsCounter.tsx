@@ -1,6 +1,6 @@
 // ============================================================================
 // components/hud/FpsCounter.tsx
-// Hiển thị FPS thời gian thực góc trên trái (đo bằng requestAnimationFrame).
+// Top-left FPS indicator with sleek dark horror glass styling & tabular digits.
 // ============================================================================
 
 'use client';
@@ -30,11 +30,11 @@ export function FpsCounter() {
   }, []);
 
   const color =
-    fps >= 55 ? 'text-[#4ade80]' : fps >= 30 ? 'text-lantern' : 'text-[#f87171]';
+    fps >= 55 ? 'text-emerald-400' : fps >= 30 ? 'text-amber-300' : 'text-red-400';
 
   return (
-    <div className="pointer-events-none fixed left-6 top-6 z-50 select-none rounded border border-bone/15 bg-black/50 px-2.5 py-1 font-mono text-[11px] backdrop-blur-sm">
-      <span className="text-bone/60">FPS </span>
+    <div className="pointer-events-none fixed left-6 top-6 z-50 select-none flex items-center gap-2 rounded-sm border border-bone/15 border-l-2 border-l-blood/80 bg-black/55 px-3 py-1.5 font-mono text-[11px] shadow-[0_4px_16px_rgba(0,0,0,0.45)] backdrop-blur-md">
+      <span className="tracking-[0.2em] text-bone/55">FPS</span>
       <span className={`font-semibold tabular-nums ${color}`}>{fps}</span>
     </div>
   );
