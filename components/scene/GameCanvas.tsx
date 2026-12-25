@@ -26,6 +26,8 @@ import CaseFileScreen from '@/components/casefile/CaseFileScreen';
 import ExamineMode from '@/components/examine/ExamineMode';
 import Notebook from '@/components/notebook/Notebook';
 import DeductionBoard from '@/components/deduction/DeductionBoard';
+import SuspectGuessScreen from '@/components/suspects/SuspectGuessScreen';
+import GameOverScreen from '@/components/ending/GameOverScreen';
 import { useGameStore } from '@/lib/store/useGameStore';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
 
@@ -79,7 +81,9 @@ export default function GameCanvas() {
       <CaseFileScreen />
       <ExamineMode />
       <Notebook />
+      <SuspectGuessScreen />
       <DeductionBoard />
+      <GameOverScreen />
       <Hud />
       <InteractPrompt />
       <ClueToast />

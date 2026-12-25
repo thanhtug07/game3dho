@@ -7,10 +7,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+// SỬA Ở PROMPT 6/7: Thêm tab "Nghi phạm" (4 tab) và bộ đếm X/24
 import { CASE_01 } from '@/lib/case01';
 import { useGameStore } from '@/lib/store/useGameStore';
+import NotebookSuspectsTab from './NotebookSuspectsTab';
 
-type TabKey = 'case' | 'notes' | 'questions';
+type TabKey = 'case' | 'notes' | 'questions' | 'suspects';
 
 export default function Notebook() {
   const phase = useGameStore((s) => s.phase);
@@ -39,7 +41,7 @@ export default function Notebook() {
 
   if (phase !== 'playing' || !notebookOpen) return null;
 
-  const canOpenDeduction = evidenceViewed >= 7;
+  const canOpenDeduction = evidenceViewed >= 22;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
@@ -52,7 +54,7 @@ export default function Notebook() {
           <h2 className="font-display text-lg tracking-[0.18em] text-[#1a130c]">SỔ TAY THÁM TỬ</h2>
           <div className="flex items-center gap-4">
             <span className="font-mono text-xs font-semibold text-[#4a3b28]">
-              Đã khám xét: {evidenceViewed}/12
+              Đã khám xét: {evidenceViewed}/24
             </span>
             <button
               type="button"
@@ -98,6 +100,17 @@ export default function Notebook() {
             }`}
           >
             Câu hỏi
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('suspects')}
+            className={`rounded px-3 py-1.5 text-xs font-medium transition ${
+              tab === 'suspects'
+                ? 'bg-[#231b12] text-[#d4c5a0]'
+                : 'text-[#33271a] hover:bg-[#4a3b28]/10'
+            }`}
+          >
+            Nghi phạm (20)
           </button>
         </div>
 
@@ -175,6 +188,8 @@ export default function Notebook() {
               </div>
             </div>
           )}
+
+          {tab === 'suspects' && <NotebookSuspectsTab />}
         </div>
       </div>
     </div>

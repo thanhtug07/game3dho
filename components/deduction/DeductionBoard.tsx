@@ -13,8 +13,10 @@ import { useGameStore } from '@/lib/store/useGameStore';
 import { audioManager } from '@/lib/audio/audioManager';
 
 export default function DeductionBoard() {
+// SỬA Ở PROMPT 7: Chặn mở DeductionBoard nếu chưa đoán đúng hung thủ.
   const phase = useGameStore((s) => s.phase);
   const deductionOpen = useGameStore((s) => s.deductionOpen);
+  const suspectStatus = useGameStore((s) => s.suspectStatus);
   const deductionJumpscareDone = useGameStore((s) => s.deductionJumpscareDone);
   const answers = useGameStore((s) => s.answers);
   const setAnswer = useGameStore((s) => s.setAnswer);
@@ -39,6 +41,23 @@ export default function DeductionBoard() {
   }, [deductionOpen, deductionJumpscareDone, markDeductionJumpscareDone, setJumpscareFlicker]);
 
   if (phase !== 'playing' || !deductionOpen) return null;
+
+  if (suspectStatus !== 'correct') {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+        <div className="w-full max-w-sm rounded border border-bone/30 bg-night p-6 text-center text-bone shadow-2xl">
+          <p className="text-sm">Bạn phải chỉ ra hung thủ trước.</p>
+          <button
+            type="button"
+            onClick={() => setDeductionOpen(false)}
+            className="mt-5 rounded border border-bone/30 px-5 py-2 text-xs text-bone/80 hover:border-bone/60"
+          >
+            Quay lại
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const allAnswered = Boolean(answers.q1 && answers.q2 && answers.q3);
 

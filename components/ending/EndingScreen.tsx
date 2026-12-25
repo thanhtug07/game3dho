@@ -20,21 +20,21 @@ export default function EndingScreen() {
 
   const score = finalScore ?? 0;
 
-  let title = 'HỒ SƠ KHÉP LẠI TRONG IM LẶNG';
+  let title = 'ĐÚNG NGHI PHẠM, SAI CÂU CHUYỆN';
   let body: string[] = [
-    'Bạn chọn sai. Hồ sơ bị đóng lại. Ngôi nhà cuối ngõ vẫn giữ bí mật của nó — và sẽ không ai mở lại lần nữa.',
+    "Bạn đã chỉ đúng người: Nguyễn Thị T. — bé T. năm xưa. Nhưng bạn đã trả lời sai cả ba câu hỏi. Hồ sơ được đánh dấu 'Đúng nghi phạm — sai diễn biến'.",
   ];
 
   if (score === 3) {
     title = 'SỰ THẬT ĐƯỢC PHƠI BÀY';
     body = [
-      'Bạn đã ghép đủ mảnh. Người thứ tư trong bức ảnh là một đứa con nuôi — bé T. — bị gia đình xé mặt khỏi ký ức. Đêm rằm tháng 8 năm 1993, bé quay về gõ cửa. Gia đình không mở. Bé bỏ đi trong đêm. Sáng hôm sau, người ta thấy vết cào trên thành giếng, dây thừng đứt, một chiếc giày trẻ con dưới gầm giường. Gia đình xé ảnh, khóa cửa từ bên trong, và biến mất.',
+      'Bạn đã chỉ đúng: Nguyễn Thị T. — bé T. năm xưa — người con nuôi bị xé mặt khỏi bức ảnh gia đình. Đêm rằm tháng 8 năm 1993, cô quay về gõ cửa. Gia đình không mở. Cô bỏ đi trong đêm. Sáng hôm sau, người ta thấy vết cào trên thành giếng, dây thừng đứt, một chiếc giày trẻ con dưới gầm giường. Gia đình xé ảnh, khóa cửa từ bên trong, và biến mất.',
       'Hồ sơ khép lại. Nhưng câu hỏi vẫn còn đó: Ai đã gõ cửa lúc 3 giờ sáng? Và vì sao không ai dám mở?',
     ];
   } else if (score >= 1) {
-    title = 'VẪN CÒN BÍ ẨN';
+    title = 'ĐÚNG NGƯỜI, CHƯA TRỌN CÂU CHUYỆN';
     body = [
-      "Bạn đã đúng một phần. Một vài chi tiết vẫn mơ hồ. Hồ sơ được đánh dấu 'Cần điều tra thêm'. Ngôi nhà cuối ngõ vẫn giữ bí mật của nó.",
+      "Bạn đã chỉ đúng người: Nguyễn Thị T. — bé T. năm xưa. Nhưng bạn chưa ghép đủ các mảnh để hiểu trọn câu chuyện. Hồ sơ được đánh dấu 'Đúng nghi phạm — cần làm rõ động cơ và diễn biến'.",
     ];
   }
 
