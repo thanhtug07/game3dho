@@ -33,6 +33,9 @@ import { useGameStore } from '@/lib/store/useGameStore';
 import { useDeviceTier } from '@/components/performance/useDeviceTier';
 import AdaptiveQuality from '@/components/performance/AdaptiveQuality';
 import { QualityPresetProvider } from '@/components/performance/QualityPreset';
+import ViewModel from '@/components/player/ViewModel';
+import WindSystem from '@/components/scene/WindSystem';
+import Inventory from '@/components/inventory/Inventory';
 
 // Chỉ load ở client
 const StaticScene = dynamic(() => import('./StaticScene'), { ssr: false });
@@ -61,7 +64,7 @@ export default function GameCanvas() {
           frameloop={isStaticOverlay ? 'demand' : 'always'}
           camera={{ fov: 50, near: 0.1, far: 200 }}
           gl={{
-            antialias: false,
+            antialias: !isMobile,
             powerPreference: 'high-performance',
             toneMapping: THREE.NoToneMapping,
             outputColorSpace: THREE.SRGBColorSpace,
@@ -69,6 +72,8 @@ export default function GameCanvas() {
         >
         <Suspense fallback={null}>
           <AdaptiveQuality />
+          <WindSystem />
+          <ViewModel />
           <StaticScene />
           <PostFX disabled={postFXDisabled} />
         </Suspense>
@@ -117,6 +122,7 @@ export default function GameCanvas() {
         onTogglePostFX={() => setPostFXDisabled((v) => !v)}
       />
       <EndingScreen />
+      <Inventory />
       </div>
     </QualityPresetProvider>
   );
