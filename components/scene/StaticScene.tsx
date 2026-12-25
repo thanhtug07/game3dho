@@ -506,6 +506,20 @@ export default function StaticScene() {
         action={() => handleExamine('ev_scratch')}
         enabled
       />
+
+      {/* SỬA Ở PROMPT 6: Bổ sung 12 dấu vết mới để đủ 24 dấu vết */}
+      <Interactable id="ev_footprint" position={[0, 0.1, 7.5]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_footprint')} enabled />
+      <Interactable id="ev_redcloth" position={[-5.8, 1.5, 3.0]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_redcloth')} enabled />
+      <Interactable id="ev_sandals" position={[1.2, 0.2, -3.2]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_sandals')} enabled />
+      <Interactable id="ev_debtbook" position={[-3.4, 1.4, -4.5]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_debtbook')} enabled />
+      <Interactable id="ev_blood" position={[5.6, 0.2, -10.5]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_blood')} enabled />
+      <Interactable id="ev_birthcert" position={[1.8, 1.2, -10.6]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_birthcert')} enabled />
+      <Interactable id="ev_oillamp" position={[-2.55, 1.15, -5.8]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_oillamp')} enabled />
+      <Interactable id="ev_desk" position={[4.4, 0.7, -7.8]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_desk')} enabled />
+      <Interactable id="ev_clothes" position={[6.5, 1.0, -8.0]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_clothes')} enabled />
+      <Interactable id="ev_woodbox" position={[6.5, 0.3, -8.0]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_woodbox')} enabled />
+      <Interactable id="ev_testimony_h" position={[-6.8, 1.4, 10.5]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_testimony_h')} enabled />
+      <Interactable id="ev_testimony_k" position={[6.8, 1.4, 10.5]} prompt="Nhấn [E] để khám xét" action={() => handleExamine('ev_testimony_k')} enabled />
     </InteractionProvider>
   );
 }

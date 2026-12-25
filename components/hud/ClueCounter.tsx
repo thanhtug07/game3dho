@@ -14,7 +14,7 @@ export function ClueCounter() {
     <div className="pointer-events-none fixed right-6 top-6 z-50 select-none text-right">
       <div className="text-[10px] tracking-[0.2em] text-bone/60">ĐÃ KHÁM XÉT</div>
       <div className="mt-1 font-display text-lg tabular-nums text-bone">
-        {evidenceViewed} / 12
+        {evidenceViewed} / 24
       </div>
     </div>
   );

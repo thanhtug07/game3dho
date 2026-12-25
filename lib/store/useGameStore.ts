@@ -29,9 +29,14 @@ export interface GameState {
   examiningId: string | null;
   notebookOpen: boolean;
 
-  // Bảng suy luận & Kết thúc
+  // Bảng suy luận, Đoán hung thủ (Prompt 7) & Kết thúc
   deductionOpen: boolean;
   deductionJumpscareDone: boolean;
+  suspectGuessOpen: boolean;
+  attemptsLeft: number;
+  selectedSuspect: string | null;
+  suspectStatus: 'none' | 'correct' | 'failed';
+  gameOver: boolean;
   answers: PlayerAnswers;
   finalScore: number | null;
 
@@ -60,6 +65,11 @@ export interface GameState {
   setNotebookOpen: (open: boolean) => void;
   setDeductionOpen: (open: boolean) => void;
   markDeductionJumpscareDone: () => void;
+  setSuspectGuessOpen: (open: boolean) => void;
+  decrementAttempt: () => void;
+  setSelectedSuspect: (id: string | null) => void;
+  setSuspectStatus: (s: 'none' | 'correct' | 'failed') => void;
+  setGameOver: (v: boolean) => void;
   setAnswer: (q: keyof PlayerAnswers, choice: AnswerChoice) => void;
   finishCase: (score: number) => void;
   collectBattery: (id: string) => void;
@@ -87,6 +97,11 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   deductionOpen: false,
   deductionJumpscareDone: false,
+  suspectGuessOpen: false,
+  attemptsLeft: 3,
+  selectedSuspect: null,
+  suspectStatus: 'none',
+  gameOver: false,
   answers: {},
   finalScore: null,
 
@@ -170,6 +185,29 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   markDeductionJumpscareDone: () => set({ deductionJumpscareDone: true }),
 
+  setSuspectGuessOpen: (open) => {
+    if (open && document.pointerLockElement) {
+      document.exitPointerLock();
+    }
+    set({ suspectGuessOpen: open, notebookOpen: false });
+  },
+
+  decrementAttempt: () =>
+    set((s) => {
+      const next = Math.max(0, s.attemptsLeft - 1);
+      return {
+        attemptsLeft: next,
+        suspectStatus: next === 0 ? 'failed' : s.suspectStatus,
+        gameOver: next === 0,
+      };
+    }),
+
+  setSelectedSuspect: (id) => set({ selectedSuspect: id }),
+
+  setSuspectStatus: (status) => set({ suspectStatus: status }),
+
+  setGameOver: (v) => set({ gameOver: v }),
+
   setAnswer: (q, choice) =>
     set((s) => ({
       answers: { ...s.answers, [q]: choice },
@@ -220,6 +258,11 @@ export const useGameStore = create<GameState>((set, get) => ({
       notebookOpen: false,
       deductionOpen: false,
       deductionJumpscareDone: false,
+      suspectGuessOpen: false,
+      attemptsLeft: 3,
+      selectedSuspect: null,
+      suspectStatus: 'none',
+      gameOver: false,
       answers: {},
       finalScore: null,
       collectedBatteryIds: [],
