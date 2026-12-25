@@ -50,15 +50,15 @@ export default function PostFX({ disabled = false }: { disabled?: boolean }) {
   return (
     <EffectComposer multisampling={0}>
       <Bloom
-        intensity={quality === 'ultra' ? 0.55 : 0.4}
-        luminanceThreshold={0.75}
+        intensity={0.3}
+        luminanceThreshold={0.85}
         luminanceSmoothing={0.35}
         mipmapBlur
       />
-      <HueSaturation saturation={-0.08} />
-      <BrightnessContrast brightness={-0.04} contrast={0.08} />
+      <HueSaturation saturation={-0.05} />
+      <BrightnessContrast brightness={0.02} contrast={0.06} />
       <Vignette eskil={false} offset={0.3} darkness={vignetteDarkness.current} />
-      <Noise opacity={jumpscareFlicker ? 0.5 : 0.12} />
+      <Noise opacity={jumpscareFlicker ? 0.35 : 0.01} />
       <ChromaticAberration
         offset={chromaOffset.current}
         radialModulation={false}
