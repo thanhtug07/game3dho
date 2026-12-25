@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useGameStore } from '@/lib/store/useGameStore';
 import { audioManager } from '@/lib/audio/audioManager';
 import AudioSettings from '@/components/audio/AudioSettings';
+import { QualityLevel, useQualityPreset } from '@/components/performance/QualityPreset';
 
 export default function PauseMenu({
   postFXDisabled = false,
@@ -22,6 +23,7 @@ export default function PauseMenu({
   const phase = useGameStore((s) => s.phase);
   const setPhase = useGameStore((s) => s.setPhase);
   const resetGame = useGameStore((s) => s.resetGame);
+  const { quality, setQuality } = useQualityPreset();
 
   if (phase !== 'paused') return null;
 
@@ -75,6 +77,25 @@ export default function PauseMenu({
           </button>
         </div>
         <AudioSettings />
+        <div className="mt-4 border-t border-bone/15 pt-3 text-left">
+          <div className="text-[11px] uppercase tracking-widest text-bone/60">Chất lượng đồ họa</div>
+          <div className="mt-2 grid grid-cols-4 gap-1.5">
+            {(['ultra', 'high', 'medium', 'low'] as QualityLevel[]).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setQuality(lvl)}
+                className={`rounded border px-2 py-1 text-[11px] uppercase transition ${
+                  quality === lvl
+                    ? 'border-lantern bg-lantern/20 text-lantern'
+                    : 'border-bone/20 text-bone/70 hover:border-bone/40'
+                }`}
+              >
+                {lvl}
+              </button>
+            ))}
+          </div>
+        </div>
         {onTogglePostFX && (
           <button
             type="button"
